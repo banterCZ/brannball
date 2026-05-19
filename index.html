@@ -205,7 +205,7 @@
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.7);
+            background: rgba(0,0,0,0.75);
             display: none;
             align-items: center;
             justify-content: center;
@@ -215,16 +215,27 @@
         .modal-backdrop.show { display: flex; }
         .modal {
             background: #222;
-            border-radius: 12px;
-            padding: 16px;
-            max-width: 360px;
+            border-radius: 16px;
+            padding: 22px 20px 18px;
+            max-width: 420px;
             width: 100%;
             text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
         }
-        .modal h2 { margin: 0 0 8px; }
-        .modal p { margin: 6px 0; color: var(--muted); }
-        .modal .btns { display: flex; gap: 8px; margin-top: 12px; }
-        .modal .btns button { flex: 1; padding: 12px; font-size: 1rem; }
+        .modal h2 { margin: 0 0 10px; font-size: 1.3rem; }
+        .modal p  { margin: 8px 0; color: #ddd; font-size: 1rem; line-height: 1.35; }
+        .modal .btns { display: flex; gap: 12px; margin-top: 20px; }
+        .modal .btns button {
+            flex: 1;
+            padding: 18px 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            min-height: 56px;
+        }
+        .modal .btns button.cancel { background: #3a3a3a; color: #eee; }
+        .modal .btns button.ok     { background: var(--ok); color: #fff; }
+        .modal .btns button.danger { background: #d7263d; color: #fff; }
 
         @media (max-width: 380px) {
             .timer { font-size: 1.8rem; }
@@ -276,9 +287,9 @@
 
 <div class="modal-backdrop" id="modal">
     <div class="modal">
-        <h2 id="modalTitle">Konec směny</h2>
+        <h2 id="modalTitle"></h2>
         <p id="modalText"></p>
-        <div class="btns"><button id="modalClose">OK</button></div>
+        <div class="btns" id="modalBtns"></div>
     </div>
 </div>
 
@@ -428,11 +439,27 @@
     }
 
     $('btnStartPause').addEventListener('click', () => state.running ? stopTimer() : startTimer());
-    $('btnNext').addEventListener('click', () => {
-        if (confirm('Ukončit aktuální směnu a začít další?')) nextInning();
+    $('btnNext').addEventListener('click', async () => {
+        const ok = await showDialog({
+            title: 'Další směna',
+            text: 'Ukončit aktuální směnu a začít další?',
+            buttons: [
+                { label: 'Zrušit', style: 'cancel', value: false },
+                { label: 'Další směna', style: 'ok', value: true },
+            ],
+        });
+        if (ok) nextInning();
     });
-    $('btnReset').addEventListener('click', () => {
-        if (confirm('Opravdu resetovat celý zápas?')) resetMatch();
+    $('btnReset').addEventListener('click', async () => {
+        const ok = await showDialog({
+            title: 'Reset zápasu',
+            text: 'Opravdu resetovat celý zápas? Všechna data této hry budou ztracena.',
+            buttons: [
+                { label: 'Zrušit', style: 'cancel', value: false },
+                { label: 'Resetovat', style: 'danger', value: true },
+            ],
+        });
+        if (ok) resetMatch();
     });
 
     function nextInning() {
@@ -500,7 +527,7 @@
         render();
     }
 
-    function notifyEndOfInning(reasonText) {
+    async function notifyEndOfInning(reasonText) {
         stopTimer();
         vibrate([400, 150, 400, 150, 600]);
         beep();
@@ -508,15 +535,38 @@
         const next = batting === 'A' ? 'B' : 'A';
         const battingName = document.querySelector(`.team.${batting.toLowerCase()} .team-name`).value;
         const nextName = document.querySelector(`.team.${next.toLowerCase()} .team-name`).value;
-        $('modalTitle').textContent = `Konec ${state.inning}. směny`;
-        $('modalText').innerHTML =
-            `${reasonText}<br>Pálka přejde na <b>${nextName}</b>.<br><b>${battingName}</b> jde do pole.`;
-        $('modal').classList.add('show');
-    }
-    $('modalClose').addEventListener('click', () => {
-        $('modal').classList.remove('show');
+        await showDialog({
+            title: `Konec ${state.inning}. směny`,
+            html: `${reasonText}<br>Pálka přejde na <b>${nextName}</b>.<br><b>${battingName}</b> jde do pole.`,
+            buttons: [{ label: 'OK – další směna', style: 'ok', value: true }],
+        });
         nextInning();
-    });
+    }
+
+    // Univerzální modální dialog. Vrací Promise s value zvoleného tlačítka.
+    function showDialog({ title = '', text = '', html = '', buttons = [{ label: 'OK', style: 'ok', value: true }] }) {
+        const modal = $('modal');
+        $('modalTitle').textContent = title;
+        const p = $('modalText');
+        if (html) p.innerHTML = html; else p.textContent = text;
+        const btnsEl = $('modalBtns');
+        btnsEl.innerHTML = '';
+        return new Promise(resolve => {
+            const close = value => {
+                modal.classList.remove('show');
+                btnsEl.innerHTML = '';
+                resolve(value);
+            };
+            for (const b of buttons) {
+                const el = document.createElement('button');
+                el.className = b.style || 'ok';
+                el.textContent = b.label;
+                el.addEventListener('click', () => close(b.value));
+                btnsEl.appendChild(el);
+            }
+            modal.classList.add('show');
+        });
+    }
 
     function vibrate(pattern) {
         if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch(e){} }
