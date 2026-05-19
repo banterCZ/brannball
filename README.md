@@ -19,5 +19,4 @@ Potřebuji proto jednoduchý nástroj, který mi pomůže s evidencí a vyhodnoc
 - Aplikace musí být jednoduchá, ideálně webová stránka zobrazitelná na mobilním telefonu, obsluhovaná bez nutnosti skrolování.
 - Nepoužívej React ani Angular, to je pro tento případ zbytečně složité.
 - Jestli potřebuješ javascript, tak použij čistý nebo nějaký jednoduchý framwork.
-- Jsem zkušený v Javě, zvaž použití frameworku Vaadin https://vaadin.com/
 - Nepotřebuju persistenci, po opuštění stránky přijdu o všechna data, což je v pořádku.
