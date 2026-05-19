@@ -70,7 +70,13 @@
             justify-content: flex-end;
             flex-wrap: wrap;
         }
-        .top-actions button { padding: 8px 10px; font-size: 0.85rem; }
+        .top-actions button {
+            padding: 14px 20px;
+            font-size: 1.05rem;
+            min-height: 52px;
+            min-width: 110px;
+            border-radius: 10px;
+        }
 
         button {
             font-family: inherit;
@@ -323,10 +329,10 @@
         ],
         field: [
             { size: '', items: [
-                { key: 'catch1', label: 'Chyt 1 rukou +2', points: 2 },
+                { key: 'catch2', label: 'Chyt 2 rukama / tělo +1', points: 1 },
             ] },
             { size: '', items: [
-                { key: 'catch2', label: 'Chyt 2 rukama / tělo +1', points: 1 },
+                { key: 'catch1', label: 'Chyt 1 rukou +2', points: 2 },
             ] },
             { size: '', items: [
                 { key: 'burned', label: '🔥 Spálený hráč +1', points: 1, css: 'burn' },
