@@ -366,6 +366,19 @@
 
     const $ = id => document.getElementById(id);
 
+    // Cache statických DOM odkazů – zabrání opakovaným dotazům i lint hlášení "Duplicated jQuery selector".
+    const dom = {
+        timer:        $('timer'),
+        inningNum:    $('inningNum'),
+        btnStartPause:$('btnStartPause'),
+        btnNext:      $('btnNext'),
+        btnReset:     $('btnReset'),
+        modal:        $('modal'),
+        modalTitle:   $('modalTitle'),
+        modalText:    $('modalText'),
+        modalBtns:    $('modalBtns'),
+    };
+
     function buildTeamUI() {
         for (const t of ['A','B']) {
             const sec = document.querySelector(`.team[data-team="${t}"]`);
@@ -400,12 +413,12 @@
     }
 
     function render() {
-        const t1 = $('timer');
+        const t1 = dom.timer;
         t1.textContent = fmt(state.secondsLeft);
         t1.classList.toggle('warn', state.secondsLeft <= 60 && state.secondsLeft > 0);
         t1.classList.toggle('done', state.secondsLeft === 0);
-        $('inningNum').textContent = state.inning + '.';
-        const sp = $('btnStartPause');
+        dom.inningNum.textContent = state.inning + '.';
+        const sp = dom.btnStartPause;
         sp.textContent = state.running ? 'Pauza' : (state.secondsLeft === 0 ? 'Konec' : 'Start');
         sp.disabled = state.secondsLeft === 0;
 
@@ -447,8 +460,8 @@
         render();
     }
 
-    $('btnStartPause').addEventListener('click', () => state.running ? stopTimer() : startTimer());
-    $('btnNext').addEventListener('click', async () => {
+    dom.btnStartPause.addEventListener('click', () => state.running ? stopTimer() : startTimer());
+    dom.btnNext.addEventListener('click', async () => {
         const ok = await showDialog({
             title: 'Další směna',
             text: 'Ukončit aktuální směnu a začít další?',
@@ -459,7 +472,7 @@
         });
         if (ok) nextInning();
     });
-    $('btnReset').addEventListener('click', async () => {
+    dom.btnReset.addEventListener('click', async () => {
         const ok = await showDialog({
             title: 'Reset zápasu',
             text: 'Opravdu resetovat celý zápas? Všechna data této hry budou ztracena.',
@@ -554,11 +567,11 @@
 
     // Univerzální modální dialog. Vrací Promise s value zvoleného tlačítka.
     function showDialog({ title = '', text = '', html = '', buttons = [{ label: 'OK', style: 'ok', value: true }] }) {
-        const modal = $('modal');
-        $('modalTitle').textContent = title;
-        const p = $('modalText');
+        const modal = dom.modal;
+        dom.modalTitle.textContent = title;
+        const p = dom.modalText;
         if (html) p.innerHTML = html; else p.textContent = text;
-        const btnsEl = $('modalBtns');
+        const btnsEl = dom.modalBtns;
         btnsEl.innerHTML = '';
         return new Promise(resolve => {
             const close = value => {
