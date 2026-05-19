@@ -628,9 +628,37 @@
     });
 
     let audioCtx = null;
-    function beep() {
+
+    // iOS vyžaduje user-gesture pro vytvoření i obnovení AudioContext.
+    // Odemkneme ho při každém kliku, dokud není v běhu, a vždy přehrajeme prázdný buffer.
+    function unlockAudio() {
         try {
-            audioCtx = audioCtx || new (globalThis.AudioContext || globalThis.webkitAudioContext)();
+            if (!audioCtx) {
+                audioCtx = new (globalThis.AudioContext || globalThis.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(e => console.warn('AudioContext resume:', e));
+            }
+            // Krátký tichý buffer – některé verze iOS bez něj kontext nepustí.
+            const buf = audioCtx.createBuffer(1, 1, 22050);
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            src.connect(audioCtx.destination);
+            src.start(0);
+        } catch (e) {
+            console.warn('AudioContext nelze inicializovat:', e);
+        }
+    }
+    document.addEventListener('click', unlockAudio);
+    document.addEventListener('touchend', unlockAudio);
+
+    async function beep() {
+        try {
+            if (!audioCtx) unlockAudio();
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                try { await audioCtx.resume(); } catch (e) { console.warn('resume:', e); }
+            }
             const now = audioCtx.currentTime;
             for (let i = 0; i < 3; i++) {
                 const o = audioCtx.createOscillator();
@@ -641,7 +669,7 @@
                 o.connect(g).connect(audioCtx.destination);
                 const start = now + i * 0.45;
                 o.start(start);
-                g.gain.exponentialRampToValueAtTime(0.4, start + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.6, start + 0.02);
                 g.gain.exponentialRampToValueAtTime(0.0001, start + 0.35);
                 o.stop(start + 0.36);
             }
@@ -649,14 +677,6 @@
             console.warn('Přehrání zvuku selhalo:', e);
         }
     }
-    document.addEventListener('touchstart', () => {
-        if (audioCtx) return;
-        try {
-            audioCtx = new (globalThis.AudioContext || globalThis.webkitAudioContext)();
-        } catch (e) {
-            console.warn('AudioContext nelze inicializovat:', e);
-        }
-    }, { once: true });
     document.addEventListener('dblclick', e => e.preventDefault());
 
     buildTeamUI();
