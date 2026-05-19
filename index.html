@@ -458,6 +458,7 @@
         if (state.secondsLeft <= 0) return;
         state.running = true;
         state.tickHandle = setInterval(tick, 1000);
+        requestWakeLock();
         render();
     }
     function stopTimer() {
@@ -604,6 +605,23 @@
             console.warn('Vibrace selhala:', e);
         }
     }
+
+    // Screen Wake Lock – brání zhasnutí/zamknutí telefonu během zápasu.
+    let wakeLock = null;
+    async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        if (wakeLock) return;
+        try {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
+        } catch (e) {
+            console.warn('Wake Lock se nepodařilo získat:', e);
+        }
+    }
+    // Když uživatel přepne na jinou appku a zpět, wake lock se uvolní – znovu ho vyžádat.
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.running) requestWakeLock();
+    });
 
     let audioCtx = null;
     function beep() {
