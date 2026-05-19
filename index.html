@@ -56,6 +56,7 @@
             letter-spacing: 1px;
         }
         .timer.warn { color: var(--warn); }
+        /*noinspection CssUnusedSymbol*/
         .timer.done { color: var(--team-a); animation: blink 1s infinite; }
         @keyframes blink { 50% { opacity: 0.3; } }
 
@@ -84,7 +85,6 @@
         button:active { transform: scale(0.96); }
         button.primary { background: var(--ok); }
         button.warn { background: var(--warn); color: #222; }
-        button.danger { background: #6b1320; }
 
         .teams {
             flex: 1;
@@ -135,6 +135,7 @@
             letter-spacing: 1px;
             font-weight: 700;
         }
+        /*noinspection CssUnusedSymbol*/
         .role-badge.bat { background: #fff; color: #000; }
 
         .score {
@@ -167,6 +168,7 @@
             flex: 1;
             min-height: 0;
         }
+        /*noinspection CssUnusedSymbol*/
         .role-section.hidden { display: none; }
         .row {
             display: flex;
@@ -174,7 +176,9 @@
             flex: 1;
             min-height: 0;
         }
+        /*noinspection CssUnusedSymbol*/
         .row.big   { flex: 2.2; }
+        /*noinspection CssUnusedSymbol*/
         .row.small { flex: 0.55; }
         .row button { flex: 1; }
 
@@ -189,6 +193,7 @@
         }
         .actions .row.big button { font-size: 1.35rem; font-weight: 800; }
         .actions .row.small button { font-size: 0.75rem; min-height: 30px; background: rgba(0,0,0,0.55); }
+        /*noinspection CssUnusedSymbol*/
         .actions button.burn { background: #ff6b35; color: #fff; }
 
         .events {
@@ -212,6 +217,7 @@
             z-index: 50;
             padding: 16px;
         }
+        /*noinspection CssUnusedSymbol*/
         .modal-backdrop.show { display: flex; }
         .modal {
             background: #222;
@@ -233,8 +239,11 @@
             border-radius: 12px;
             min-height: 56px;
         }
+        /*noinspection CssUnusedSymbol*/
         .modal .btns button.cancel { background: #3a3a3a; color: #eee; }
+        /*noinspection CssUnusedSymbol*/
         .modal .btns button.ok     { background: var(--ok); color: #fff; }
+        /*noinspection CssUnusedSymbol*/
         .modal .btns button.danger { background: #d7263d; color: #fff; }
 
         @media (max-width: 380px) {
@@ -569,13 +578,18 @@
     }
 
     function vibrate(pattern) {
-        if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch(e){} }
+        if (!navigator.vibrate) return;
+        try {
+            navigator.vibrate(pattern);
+        } catch (e) {
+            console.warn('Vibrace selhala:', e);
+        }
     }
 
     let audioCtx = null;
     function beep() {
         try {
-            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+            audioCtx = audioCtx || new (globalThis.AudioContext || globalThis.webkitAudioContext)();
             const now = audioCtx.currentTime;
             for (let i = 0; i < 3; i++) {
                 const o = audioCtx.createOscillator();
@@ -590,11 +604,16 @@
                 g.gain.exponentialRampToValueAtTime(0.0001, start + 0.35);
                 o.stop(start + 0.36);
             }
-        } catch(e) {}
+        } catch (e) {
+            console.warn('Přehrání zvuku selhalo:', e);
+        }
     }
     document.addEventListener('touchstart', () => {
-        if (!audioCtx) {
-            try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+        if (audioCtx) return;
+        try {
+            audioCtx = new (globalThis.AudioContext || globalThis.webkitAudioContext)();
+        } catch (e) {
+            console.warn('AudioContext nelze inicializovat:', e);
         }
     }, { once: true });
     document.addEventListener('dblclick', e => e.preventDefault());
