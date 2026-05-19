@@ -6,9 +6,9 @@
     <title>Brännball – rozhodčí</title>
     <style>
         :root {
-            --team-a: #d7263d;       /* červená */
+            --team-a: #d7263d;
             --team-a-dark: #8a0f23;
-            --team-b: #1f6feb;       /* modrá */
+            --team-b: #1f6feb;
             --team-b-dark: #0b3d91;
             --bg: #111;
             --fg: #f5f5f5;
@@ -39,7 +39,6 @@
             gap: 6px;
         }
 
-        /* Horní pruh: časovač + směna + ovládání */
         .topbar {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
@@ -60,10 +59,7 @@
         .timer.done { color: var(--team-a); animation: blink 1s infinite; }
         @keyframes blink { 50% { opacity: 0.3; } }
 
-        .inning-info {
-            text-align: center;
-            line-height: 1.1;
-        }
+        .inning-info { text-align: center; line-height: 1.1; }
         .inning-info .num { font-size: 1.4rem; font-weight: 700; }
         .inning-info .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
 
@@ -73,10 +69,7 @@
             justify-content: flex-end;
             flex-wrap: wrap;
         }
-        .top-actions button {
-            padding: 8px 10px;
-            font-size: 0.85rem;
-        }
+        .top-actions button { padding: 8px 10px; font-size: 0.85rem; }
 
         button {
             font-family: inherit;
@@ -93,7 +86,6 @@
         button.warn { background: var(--warn); color: #222; }
         button.danger { background: #6b1320; }
 
-        /* Týmy */
         .teams {
             flex: 1;
             display: grid;
@@ -146,11 +138,11 @@
         .role-badge.bat { background: #fff; color: #000; }
 
         .score {
-            font-size: 3.2rem;
+            font-size: 3rem;
             font-weight: 900;
             text-align: center;
             line-height: 1;
-            margin: 6px 0 4px;
+            margin: 4px 0 2px;
             font-variant-numeric: tabular-nums;
         }
         .score small {
@@ -168,17 +160,17 @@
             margin-top: auto;
         }
         .actions button {
-            padding: 10px 4px;
-            font-size: 0.85rem;
+            padding: 8px 4px;
+            font-size: 0.78rem;
             background: rgba(0,0,0,0.35);
             color: #fff;
+            line-height: 1.1;
         }
         .actions button.full { grid-column: 1 / -1; background: rgba(255,255,255,0.18); }
         .actions button.minus { background: rgba(0,0,0,0.55); }
-        .actions button:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-        }
+        .actions button.burn { background: #ff6b35; color: #fff; }
+        .role-section { display: contents; }
+        .role-section.hidden { display: none; }
 
         .events {
             margin-top: 5px;
@@ -189,7 +181,6 @@
             line-height: 1.05;
         }
 
-        /* Modální dialog */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -216,16 +207,15 @@
 
         @media (max-width: 380px) {
             .timer { font-size: 1.8rem; }
-            .score { font-size: 2.6rem; }
+            .score { font-size: 2.2rem; }
+            .actions button { font-size: 0.7rem; padding: 7px 2px; }
         }
     </style>
 </head>
 <body>
 <div class="app">
     <div class="topbar">
-        <div>
-            <div class="timer" id="timer">12:00</div>
-        </div>
+        <div><div class="timer" id="timer">12:00</div></div>
         <div class="inning-info">
             <div class="num" id="inningNum">1.</div>
             <div class="lbl">směna</div>
@@ -238,55 +228,16 @@
     </div>
 
     <div class="teams">
-        <section class="team a" data-team="A">
-            <div class="team-header">
-                <input class="team-name" value="Tým A" maxlength="14" />
-                <span class="role-badge bat" id="roleA">PÁLKA</span>
-            </div>
-            <div class="score">
-                <span id="scoreA">0</span>
-                <small>Tato směna: <span id="inningScoreA">0</span></small>
-            </div>
-            <div class="actions" data-team="A">
-                <button data-action="run">Doběh +1</button>
-                <button data-action="homerun">Homerun +6</button>
-                <button data-action="half" class="full">Půlběh +½ (na metě)</button>
-                <button data-action="burn" class="full">🔥 Vyhořel (konec útoku)</button>
-                <button data-action="minus" class="minus">−1</button>
-                <button data-action="undo" class="minus">↶ Zpět</button>
-            </div>
-            <div class="events" id="eventsA"></div>
-        </section>
-
-        <section class="team b" data-team="B">
-            <div class="team-header">
-                <input class="team-name" value="Tým B" maxlength="14" />
-                <span class="role-badge" id="roleB">POLE</span>
-            </div>
-            <div class="score">
-                <span id="scoreB">0</span>
-                <small>Tato směna: <span id="inningScoreB">0</span></small>
-            </div>
-            <div class="actions" data-team="B">
-                <button data-action="run">Doběh +1</button>
-                <button data-action="homerun">Homerun +6</button>
-                <button data-action="half" class="full">Půlběh +½ (na metě)</button>
-                <button data-action="burn" class="full">🔥 Vyhořel (konec útoku)</button>
-                <button data-action="minus" class="minus">−1</button>
-                <button data-action="undo" class="minus">↶ Zpět</button>
-            </div>
-            <div class="events" id="eventsB"></div>
-        </section>
+        <section class="team a" data-team="A"></section>
+        <section class="team b" data-team="B"></section>
     </div>
 </div>
 
 <div class="modal-backdrop" id="modal">
     <div class="modal">
         <h2 id="modalTitle">Konec směny</h2>
-        <p id="modalText">Čas vypršel. Týmy si vymění role.</p>
-        <div class="btns">
-            <button id="modalClose">OK</button>
-        </div>
+        <p id="modalText"></p>
+        <div class="btns"><button id="modalClose">OK</button></div>
     </div>
 </div>
 
@@ -294,29 +245,68 @@
 (() => {
     const INNING_SECONDS = 12 * 60;
 
+    // Bodované události dle § 5 pravidel Brännballu.
+    // Hodnoty jsou celočíselné, rozhodčí může korigovat tlačítky −1 / Zpět.
+    const ACTIONS = {
+        bat: [
+            { key: 'run',       label: 'Doběh +1',         points: 1, css: '' },
+            { key: 'homerun',   label: 'Homerun +6',       points: 6, css: '' },
+            { key: 'fieldErr',  label: 'Chyba brännera +4', points: 4, css: 'full' },
+        ],
+        field: [
+            { key: 'catch1',     label: 'Chyt 1 rukou +2',           points: 2, css: '' },
+            { key: 'catch2',     label: 'Chyt 2 rukama / tělo +1',   points: 1, css: '' },
+            { key: 'burned',     label: '🔥 Spálený hráč +1',         points: 1, css: 'full burn' },
+            { key: 'noBatter',   label: 'Bez pálkaře +6',            points: 6, css: '' },
+            { key: 'badOrder',   label: 'Špatné pořadí pálkařů +5',  points: 5, css: '' },
+            { key: 'batNotLaid', label: 'Neodložená pálka +1',       points: 1, css: '' },
+        ],
+        common: [
+            { key: 'minus', label: '−1',     points: -1, css: 'minus' },
+            { key: 'undo',  label: '↶ Zpět', points: 0,  css: 'minus', undo: true },
+        ],
+    };
+
     const state = {
         inning: 1,
-        // 'A' = batting in odd innings (1,3,5...), switches each inning
         battingTeam: 'A',
         secondsLeft: INNING_SECONDS,
         running: false,
         tickHandle: null,
         teams: {
-            A: { total: 0, inningScore: 0, events: [] },
-            B: { total: 0, inningScore: 0, events: [] }
+            A: { total: 0, inningScore: 0, events: [], history: [] },
+            B: { total: 0, inningScore: 0, events: [], history: [] }
         }
     };
 
     const $ = id => document.getElementById(id);
-    const timerEl = $('timer');
-    const inningNumEl = $('inningNum');
-    const btnStartPause = $('btnStartPause');
-    const btnNext = $('btnNext');
-    const btnReset = $('btnReset');
-    const modal = $('modal');
-    const modalTitle = $('modalTitle');
-    const modalText = $('modalText');
-    const modalClose = $('modalClose');
+
+    function buildTeamUI() {
+        for (const t of ['A','B']) {
+            const sec = document.querySelector(`.team[data-team="${t}"]`);
+            sec.innerHTML = `
+                <div class="team-header">
+                    <input class="team-name" value="Tým ${t}" maxlength="14" />
+                    <span class="role-badge" id="role${t}">POLE</span>
+                </div>
+                <div class="score">
+                    <span id="score${t}">0</span>
+                    <small>Tato směna: <span id="inningScore${t}">0</span></small>
+                </div>
+                <div class="actions" data-team="${t}">
+                    <div class="role-section" data-role="bat">
+                        ${ACTIONS.bat.map(renderBtn).join('')}
+                    </div>
+                    <div class="role-section" data-role="field">
+                        ${ACTIONS.field.map(renderBtn).join('')}
+                    </div>
+                    ${ACTIONS.common.map(renderBtn).join('')}
+                </div>
+                <div class="events" id="events${t}"></div>
+            `;
+        }
+    }
+    const renderBtn = a => `<button data-action="${a.key}" class="${a.css}">${a.label}</button>`;
 
     function fmt(sec) {
         sec = Math.max(0, Math.floor(sec));
@@ -326,38 +316,29 @@
     }
 
     function render() {
-        timerEl.textContent = fmt(state.secondsLeft);
-        timerEl.classList.toggle('warn', state.secondsLeft <= 60 && state.secondsLeft > 0);
-        timerEl.classList.toggle('done', state.secondsLeft === 0);
-        inningNumEl.textContent = state.inning + '.';
-        btnStartPause.textContent = state.running ? 'Pauza' : (state.secondsLeft === 0 ? 'Konec' : 'Start');
-        btnStartPause.disabled = state.secondsLeft === 0;
+        const t1 = $('timer');
+        t1.textContent = fmt(state.secondsLeft);
+        t1.classList.toggle('warn', state.secondsLeft <= 60 && state.secondsLeft > 0);
+        t1.classList.toggle('done', state.secondsLeft === 0);
+        $('inningNum').textContent = state.inning + '.';
+        const sp = $('btnStartPause');
+        sp.textContent = state.running ? 'Pauza' : (state.secondsLeft === 0 ? 'Konec' : 'Start');
+        sp.disabled = state.secondsLeft === 0;
 
         for (const t of ['A','B']) {
-            $('score'+t).textContent = formatScore(state.teams[t].total);
-            $('inningScore'+t).textContent = formatScore(state.teams[t].inningScore);
+            $('score'+t).textContent = state.teams[t].total;
+            $('inningScore'+t).textContent = state.teams[t].inningScore;
             const isBat = state.battingTeam === t;
             const badge = $('role'+t);
             badge.textContent = isBat ? 'PÁLKA' : 'POLE';
             badge.classList.toggle('bat', isBat);
+
+            const actions = document.querySelector(`.actions[data-team="${t}"]`);
+            actions.querySelector('[data-role="bat"]').classList.toggle('hidden', !isBat);
+            actions.querySelector('[data-role="field"]').classList.toggle('hidden', isBat);
+
             $('events'+t).textContent = state.teams[t].events.slice(-3).reverse().join(' • ');
-
-            // V poli – jen tlačítko Zpět + minus má smysl, ostatní disabled
-            document.querySelectorAll(`.actions[data-team="${t}"] button`).forEach(b => {
-                const act = b.dataset.action;
-                const fieldingAllowed = (act === 'undo');
-                b.disabled = !isBat && !fieldingAllowed;
-            });
         }
-    }
-
-    function formatScore(v) {
-        // Půlběhy zobrazíme jako ½
-        const whole = Math.floor(v);
-        const frac = v - whole;
-        if (frac === 0) return String(whole);
-        if (Math.abs(frac - 0.5) < 0.001) return whole === 0 ? '½' : whole + '½';
-        return v.toFixed(1);
     }
 
     function tick() {
@@ -366,11 +347,10 @@
         if (state.secondsLeft <= 0) {
             state.secondsLeft = 0;
             stopTimer();
-            notifyEndOfInning();
+            notifyEndOfInning('Čas vypršel.');
         }
         render();
     }
-
     function startTimer() {
         if (state.secondsLeft <= 0) return;
         state.running = true;
@@ -383,18 +363,12 @@
         render();
     }
 
-    btnStartPause.addEventListener('click', () => {
-        if (state.running) stopTimer(); else startTimer();
+    $('btnStartPause').addEventListener('click', () => state.running ? stopTimer() : startTimer());
+    $('btnNext').addEventListener('click', () => {
+        if (confirm('Ukončit aktuální směnu a začít další?')) nextInning();
     });
-
-    btnNext.addEventListener('click', () => {
-        if (!confirm('Ukončit aktuální směnu a začít další?')) return;
-        nextInning();
-    });
-
-    btnReset.addEventListener('click', () => {
-        if (!confirm('Opravdu resetovat celý zápas?')) return;
-        resetMatch();
+    $('btnReset').addEventListener('click', () => {
+        if (confirm('Opravdu resetovat celý zápas?')) resetMatch();
     });
 
     function nextInning() {
@@ -402,97 +376,81 @@
         state.inning += 1;
         state.battingTeam = state.battingTeam === 'A' ? 'B' : 'A';
         state.secondsLeft = INNING_SECONDS;
-        state.teams.A.inningScore = 0;
-        state.teams.B.inningScore = 0;
-        state.teams.A.events = [];
-        state.teams.B.events = [];
+        for (const t of ['A','B']) {
+            state.teams[t].inningScore = 0;
+            state.teams[t].events = [];
+            state.teams[t].history = [];
+        }
         render();
     }
-
     function resetMatch() {
         stopTimer();
         state.inning = 1;
         state.battingTeam = 'A';
         state.secondsLeft = INNING_SECONDS;
         state.teams = {
-            A: { total: 0, inningScore: 0, events: [] },
-            B: { total: 0, inningScore: 0, events: [] }
+            A: { total: 0, inningScore: 0, events: [], history: [] },
+            B: { total: 0, inningScore: 0, events: [], history: [] }
         };
         render();
     }
 
-    // Akce
-    document.querySelectorAll('.actions').forEach(group => {
-        const team = group.dataset.team;
-        group.addEventListener('click', e => {
-            const btn = e.target.closest('button');
-            if (!btn || btn.disabled) return;
-            handleAction(team, btn.dataset.action);
-        });
+    document.querySelector('.teams').addEventListener('click', e => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const group = btn.closest('.actions');
+        if (!group) return;
+        const section = btn.closest('.role-section');
+        if (section && section.classList.contains('hidden')) return; // bezpečnost
+        handleAction(group.dataset.team, btn.dataset.action);
     });
 
-    function handleAction(team, action) {
-        const t = state.teams[team];
-        switch (action) {
-            case 'run':
-                addPoints(team, 1, 'Doběh +1');
-                break;
-            case 'homerun':
-                addPoints(team, 6, 'Homerun +6');
-                break;
-            case 'half':
-                addPoints(team, 0.5, 'Půlběh +½');
-                break;
-            case 'minus':
-                addPoints(team, -1, '−1 oprava');
-                break;
-            case 'burn':
-                if (confirm('Tým vyhořel – ukončit jeho směnu?')) {
-                    t.events.push('🔥 Vyhořel');
-                    nextInning();
-                }
-                return;
-            case 'undo':
-                undoLast(team);
-                return;
-        }
+    const findAction = key => [...ACTIONS.bat, ...ACTIONS.field, ...ACTIONS.common].find(a => a.key === key);
+
+    function handleAction(team, key) {
+        const a = findAction(key);
+        if (!a) return;
+        if (a.undo) { undoLast(team); return; }
+        applyPoints(team, a);
         render();
     }
 
-    function addPoints(team, pts, label) {
+    function applyPoints(team, a) {
         const t = state.teams[team];
-        t.total = round1(t.total + pts);
-        t.inningScore = round1(t.inningScore + pts);
-        t.events.push(label);
+        t.total += a.points;
+        t.inningScore += a.points;
+        if (a.points !== 0 || a.endsInning) {
+            t.events.push(a.label);
+            t.history.push({ points: a.points, label: a.label });
+        }
     }
-    function round1(v) { return Math.round(v * 10) / 10; }
 
     function undoLast(team) {
         const t = state.teams[team];
-        if (!t.events.length) return;
-        const last = t.events.pop();
-        const map = { 'Doběh +1': -1, 'Homerun +6': -6, 'Půlběh +½': -0.5, '−1 oprava': 1 };
-        if (map[last] !== undefined) {
-            t.total = round1(t.total + map[last]);
-            t.inningScore = round1(t.inningScore + map[last]);
-        }
+        const h = t.history.pop();
+        if (!h) return;
+        t.total -= h.points;
+        t.inningScore -= h.points;
+        const idx = t.events.lastIndexOf(h.label);
+        if (idx >= 0) t.events.splice(idx, 1);
         render();
     }
 
-    // Konec směny – zvuk + vibrace + modal
-    function notifyEndOfInning() {
+    function notifyEndOfInning(reasonText) {
+        stopTimer();
         vibrate([400, 150, 400, 150, 600]);
         beep();
         const batting = state.battingTeam;
         const next = batting === 'A' ? 'B' : 'A';
         const battingName = document.querySelector(`.team.${batting.toLowerCase()} .team-name`).value;
         const nextName = document.querySelector(`.team.${next.toLowerCase()} .team-name`).value;
-        modalTitle.textContent = `Konec ${state.inning}. směny`;
-        modalText.innerHTML = `Čas vypršel.<br>Pálka přejde na <b>${nextName}</b> (dosud v poli).<br>${battingName} jde do pole.`;
-        modal.classList.add('show');
+        $('modalTitle').textContent = `Konec ${state.inning}. směny`;
+        $('modalText').innerHTML =
+            `${reasonText}<br>Pálka přejde na <b>${nextName}</b>.<br><b>${battingName}</b> jde do pole.`;
+        $('modal').classList.add('show');
     }
-    modalClose.addEventListener('click', () => {
-        modal.classList.remove('show');
+    $('modalClose').addEventListener('click', () => {
+        $('modal').classList.remove('show');
         nextInning();
     });
 
@@ -518,19 +476,16 @@
                 g.gain.exponentialRampToValueAtTime(0.0001, start + 0.35);
                 o.stop(start + 0.36);
             }
-        } catch(e) { /* ignore */ }
+        } catch(e) {}
     }
-
-    // První interakce odemkne audio na iOS
     document.addEventListener('touchstart', () => {
         if (!audioCtx) {
             try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
         }
     }, { once: true });
-
-    // Zabraň zoom dvojkliku
     document.addEventListener('dblclick', e => e.preventDefault());
 
+    buildTeamUI();
     render();
 })();
 </script>
