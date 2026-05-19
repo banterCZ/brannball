@@ -154,29 +154,42 @@
         }
 
         .actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-auto-rows: 1fr;
+            display: flex;
+            flex-direction: column;
             gap: 6px;
             flex: 1;
             min-height: 0;
-            align-content: stretch;
         }
+        .role-section {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-height: 0;
+        }
+        .role-section.hidden { display: none; }
+        .row {
+            display: flex;
+            gap: 6px;
+            flex: 1;
+            min-height: 0;
+        }
+        .row.big   { flex: 2.2; }
+        .row.small { flex: 0.55; }
+        .row button { flex: 1; }
+
         .actions button {
             padding: 6px 4px;
             font-size: 1rem;
             background: rgba(0,0,0,0.35);
             color: #fff;
             line-height: 1.15;
-            min-height: 48px;
-            width: 100%;
-            height: 100%;
+            min-height: 40px;
+            border-radius: 10px;
         }
-        .actions button.full { grid-column: 1 / -1; background: rgba(255,255,255,0.18); }
-        .actions button.minus { background: rgba(0,0,0,0.55); }
+        .actions .row.big button { font-size: 1.35rem; font-weight: 800; }
+        .actions .row.small button { font-size: 0.75rem; min-height: 30px; background: rgba(0,0,0,0.55); }
         .actions button.burn { background: #ff6b35; color: #fff; }
-        .role-section { display: contents; }
-        .role-section.hidden { display: none; }
 
         .events {
             margin-top: 4px;
@@ -216,7 +229,24 @@
         @media (max-width: 380px) {
             .timer { font-size: 1.8rem; }
             .score { font-size: 1.8rem; }
-            .actions button { font-size: 0.9rem; min-height: 42px; }
+            .actions button { font-size: 0.9rem; min-height: 36px; }
+            .actions .row.big button { font-size: 1.1rem; }
+            .actions .row.small button { font-size: 0.7rem; min-height: 26px; }
+        }
+
+        .footer {
+            display: flex;
+            justify-content: center;
+            padding: 2px 0 4px;
+        }
+        .footer button {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            background: transparent;
+            color: #888;
+            border: 1px solid #444;
+            border-radius: 6px;
+            font-weight: 500;
         }
     </style>
 </head>
@@ -231,13 +261,16 @@
         <div class="top-actions">
             <button id="btnStartPause" class="primary">Start</button>
             <button id="btnNext" class="warn">Další&nbsp;směna</button>
-            <button id="btnReset" class="danger" title="Reset zápasu">⟳</button>
         </div>
     </div>
 
     <div class="teams">
         <section class="team a" data-team="A"></section>
         <section class="team b" data-team="B"></section>
+    </div>
+
+    <div class="footer">
+        <button id="btnReset" title="Reset zápasu">⟳ Reset zápasu</button>
     </div>
 </div>
 
@@ -254,26 +287,50 @@
     const INNING_SECONDS = 12 * 60;
 
     // Bodované události dle § 5 pravidel Brännballu.
-    // Hodnoty jsou celočíselné, rozhodčí může korigovat tlačítky −1 / Zpět.
+    // Struktura: každá role má pole řádků. Řádek obsahuje 1–2 akce a CSS třídu pro velikost.
+    // size: 'big' (zvýrazněné, vyšší), '' (standardní), 'small' (záložní, menší).
     const ACTIONS = {
         bat: [
-            { key: 'run',       label: 'Doběh +1',         points: 1, css: '' },
-            { key: 'homerun',   label: 'Homerun +6',       points: 6, css: '' },
-            { key: 'fieldErr',  label: 'Chyba brännera +4', points: 4, css: 'full' },
+            { size: 'big',   items: [ { key: 'run', label: 'Doběh +1', points: 1 } ] },
+            { size: '',      items: [
+                { key: 'homerun',  label: 'Homerun +6',        points: 6 },
+                { key: 'fieldErr', label: 'Chyba brännera +4', points: 4 },
+            ] },
+            { size: 'small', items: [
+                { key: 'minus', label: '−1',     points: -1 },
+                { key: 'undo',  label: '↶ Zpět', points: 0, undo: true },
+            ] },
         ],
         field: [
-            { key: 'catch1',     label: 'Chyt 1 rukou +2',           points: 2, css: '' },
-            { key: 'catch2',     label: 'Chyt 2 rukama / tělo +1',   points: 1, css: '' },
-            { key: 'burned',     label: '🔥 Spálený hráč +1',         points: 1, css: 'full burn' },
-            { key: 'noBatter',   label: 'Bez pálkaře +6',            points: 6, css: '' },
-            { key: 'badOrder',   label: 'Špatné pořadí pálkařů +5',  points: 5, css: '' },
-            { key: 'batNotLaid', label: 'Neodložená pálka +1',       points: 1, css: '' },
-        ],
-        common: [
-            { key: 'minus', label: '−1',     points: -1, css: 'minus' },
-            { key: 'undo',  label: '↶ Zpět', points: 0,  css: 'minus', undo: true },
+            { size: '', items: [
+                { key: 'catch1', label: 'Chyt 1 rukou +2', points: 2 },
+            ] },
+            { size: '', items: [
+                { key: 'catch2', label: 'Chyt 2 rukama / tělo +1', points: 1 },
+            ] },
+            { size: '', items: [
+                { key: 'burned', label: '🔥 Spálený hráč +1', points: 1, css: 'burn' },
+            ] },
+            { size: '', items: [
+                { key: 'noBatter',   label: 'Bez pálkaře +6',   points: 6 },
+                { key: 'badOrder',   label: 'Špatné pořadí +5', points: 5 },
+                { key: 'batNotLaid', label: 'Neodlož. pálka +1', points: 1 },
+            ] },
+            { size: 'small', items: [
+                { key: 'minus', label: '−1',     points: -1 },
+                { key: 'undo',  label: '↶ Zpět', points: 0, undo: true },
+            ] },
         ],
     };
+
+    // Plochý lookup všech akcí podle key (pro handleAction / undo).
+    const ALL_ACTIONS = (() => {
+        const out = {};
+        for (const role of ['bat', 'field']) {
+            for (const row of ACTIONS[role]) for (const a of row.items) out[role + ':' + a.key] = a;
+        }
+        return out;
+    })();
 
     const state = {
         inning: 1,
@@ -302,19 +359,18 @@
                     <small>Tato směna: <span id="inningScore${t}">0</span></small>
                 </div>
                 <div class="actions" data-team="${t}">
-                    <div class="role-section" data-role="bat">
-                        ${ACTIONS.bat.map(renderBtn).join('')}
-                    </div>
-                    <div class="role-section" data-role="field">
-                        ${ACTIONS.field.map(renderBtn).join('')}
-                    </div>
-                    ${ACTIONS.common.map(renderBtn).join('')}
+                    <div class="role-section" data-role="bat">${renderRows(ACTIONS.bat, 'bat')}</div>
+                    <div class="role-section" data-role="field">${renderRows(ACTIONS.field, 'field')}</div>
                 </div>
                 <div class="events" id="events${t}"></div>
             `;
         }
     }
-    const renderBtn = a => `<button data-action="${a.key}" class="${a.css}">${a.label}</button>`;
+    const renderRows = (rows, role) => rows.map(r =>
+        `<div class="row ${r.size}">${r.items.map(a => renderBtn(a, role)).join('')}</div>`
+    ).join('');
+    const renderBtn = (a, role) =>
+        `<button data-action="${role}:${a.key}" class="${a.css || ''}">${a.label}</button>`;
 
     function fmt(sec) {
         sec = Math.max(0, Math.floor(sec));
@@ -413,7 +469,7 @@
         handleAction(group.dataset.team, btn.dataset.action);
     });
 
-    const findAction = key => [...ACTIONS.bat, ...ACTIONS.field, ...ACTIONS.common].find(a => a.key === key);
+    const findAction = key => ALL_ACTIONS[key];
 
     function handleAction(team, key) {
         const a = findAction(key);
