@@ -20,3 +20,8 @@ Potřebuji proto jednoduchý nástroj, který mi pomůže s evidencí a vyhodnoc
 - Nepoužívej React ani Angular, to je pro tento případ zbytečně složité.
 - Jestli potřebuješ javascript, tak použij čistý nebo nějaký jednoduchý framwork.
 - Nepotřebuju persistenci, po opuštění stránky přijdu o všechna data, což je v pořádku.
+
+
+## Použití
+
+Přidat na plochu (Safari → Sdílet → „Na plochu") spustí appku jako fullscreen bez adresního řádku a vrchního/spodního baru Safari – víc místa pro tlačítka.
